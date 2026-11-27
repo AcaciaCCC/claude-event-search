@@ -1,0 +1,311 @@
+<title>Event list</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* 版面：一欄的活動卡片。左上是日期方塊（像票根），狀態分頁＋類型篩選在上方。 */
+:root{
+  --bg:#f5f4f1; --surface:#ffffff; --fg:#22252a; --muted:#646a72; --line:#dfddd7;
+  --accent:#b8442e; --soft:#f6e9e5;
+  --hard:#c8432f; --soon:#b7791f; --ok:#2f7d55;
+  --font-body:"Noto Sans TC",system-ui,-apple-system,"PingFang TC",sans-serif;
+  --font-num:"Space Grotesk","Noto Sans TC",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#15161a; --surface:#1e2025; --fg:#e8e6e1; --muted:#9c9fa6; --line:#33353b;
+  --accent:#ec7a62; --soft:#3a2420; --hard:#f07a66; --soon:#e0aa55; --ok:#62c08e; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#15161a; --surface:#1e2025; --fg:#e8e6e1; --muted:#9c9fa6; --line:#33353b;
+  --accent:#ec7a62; --soft:#3a2420; --hard:#f07a66; --soon:#e0aa55; --ok:#62c08e; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1{font-size:26px;margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:62ch}
+.meta{font-size:12px;color:var(--muted);font-family:var(--font-num);margin:6px 0 0}
+.stats{display:flex;flex-wrap:wrap;gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+.stat b{font-family:var(--font-num);font-variant-numeric:tabular-nums;margin-left:4px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;font:inherit;font-weight:500;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--fg);border-bottom-color:var(--accent)}
+.tab span{font-family:var(--font-num);font-size:12px;margin-left:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;font:inherit;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:3px 11px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px}
+.stub{grid-row:1 / span 2;border-right:1px dashed var(--line);padding-right:12px;text-align:center;font-family:var(--font-num)}
+.stub .mo{font-size:12px;color:var(--muted)}
+.stub .dy{font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.stub .wk{font-size:12px;color:var(--muted)}
+.stub .rng{font-size:11px;color:var(--muted);margin-top:4px}
+.body{min-width:0;display:flex;flex-direction:column;gap:8px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px}
+.kind{font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:4px;padding:0 6px}
+.topic{color:var(--muted)}
+.stars{color:var(--soon);letter-spacing:1px}
+.warn{color:var(--soon)}
+.out{color:var(--hard)}
+.card h3{margin:0;font-size:16px;line-height:1.4}
+.card h3 small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+.why{margin:0;font-size:14px}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:13px;margin:0}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0}
+.facts .hard{color:var(--hard);font-weight:500}
+.facts .soon{color:var(--soon);font-weight:500}
+.opts{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;background:var(--soft);border-radius:8px;padding:8px 10px}
+.opts label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--accent)}
+.opts .lnk{font-size:12px;color:var(--muted);flex-basis:100%}
+.go{display:flex;gap:8px;align-items:center;font-size:13px;flex-wrap:wrap}
+.go input{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:3px 6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{appearance:none;font:inherit;font-size:13px;font-weight:500;border-radius:6px;padding:5px 12px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.tab:focus-visible,.chip:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a.link{font-size:13px;color:var(--accent);margin-left:auto}
+.note{width:100%;box-sizing:border-box;font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--fg);padding:6px 8px;resize:vertical;min-height:34px}
+.why-no{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--bg)}
+.why-no p{margin:0;font-size:14px;font-weight:500}
+.why-no .chips{gap:6px}
+.why-no input[type=text]{font:inherit;font-size:13px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);padding:5px 8px}
+.reason{font-size:12px;color:var(--muted)}
+.prefs{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px}
+.prefs summary{cursor:pointer;font-weight:500}
+.prefs ul{margin:8px 0 0;padding-left:18px;color:var(--muted)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:24px 18px;color:var(--muted);font-size:14px}
+.empty strong{color:var(--fg);display:block;margin-bottom:4px}
+.status{font-size:13px;color:var(--hard);margin:0}
+@media (max-width:480px){.card{grid-template-columns:minmax(0,1fr)}.stub{grid-row:auto;border-right:0;border-bottom:1px dashed var(--line);padding:0 0 8px;text-align:left;display:flex;gap:8px;align-items:baseline}}
+.hrow{display:flex;gap:12px;align-items:flex-start;justify-content:space-between}
+.btn.lang{flex:none;font-family:var(--font-num)}
+.tab b{font-weight:inherit}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="hrow"><h1 data-i="title"></h1><button class="btn lang" id="langBtn" aria-label="切換語言 / Switch language"></button></div>
+    <p class="sub" id="sub"></p>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <div class="stats" id="stats"></div>
+  <details class="prefs" id="prefs" hidden><summary data-i="prefsH"></summary><ul id="prefList"></ul></details>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-s="new" aria-selected="true"><b data-i="tNew"></b><span></span></button>
+    <button class="tab" role="tab" data-s="interested" aria-selected="false"><b data-i="tInterested"></b><span></span></button>
+    <button class="tab" role="tab" data-s="registered" aria-selected="false"><b data-i="tRegistered"></b><span></span></button>
+    <button class="tab" role="tab" data-s="done" aria-selected="false"><b data-i="tDone"></b><span></span></button>
+    <button class="tab" role="tab" data-s="skip" aria-selected="false"><b data-i="tSkip"></b><span></span></button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <p class="status" id="status" hidden></p>
+  <div class="list" id="list"></div>
+</div>
+
+<script>
+// ─── 設定 / Settings：發布前改這裡 ──────────────────────────────────────
+const CONFIG={
+  // "auto" 跟著瀏覽器語言；也可以填 "zh-Hant" 或 "en" / "auto" follows the browser
+  language:"auto",
+  // 搭配你自己的日記排程時才打開：報名後可勾「活動前一天整理」「當晚整理心得」
+  // Turn on only if you have your own journal task that reads prep / review
+  journal:false
+};
+// ────────────────────────────────────────────────────────────────────
+
+const KINDS=["exhibition","performance","talk","workshop","visit","other"];
+const STRINGS={
+ "zh-Hant":{
+  title:"活動檢索清單", lang:"EN",
+  sub:"活動檢索排程找到的展覽、戲劇、講座、工作坊和參訪會放在這裡。先挑有沒有興趣，報名之後按「已報名」，過了日期會自動移到「已參加」。",
+  subJournal:"報名之後，也可以勾選要不要在活動前一天幫你做資訊整理、活動後整理心得（需要你自己的日記排程讀取）。",
+  loading:"讀取中…", noDb:"這份清單存在 claude.ai，請登入後在 claude.ai 開啟才看得到內容。", slow:"清單暫時讀不到，可能是網路問題，稍後會自動更新。", noData:"還沒跑過活動檢索。", readFail:"清單讀取失敗，重新開啟頁面試試。", lastRun:"最近檢索：",
+  prefsH:"檢索排程從「不考慮」學到的偏好",
+  tNew:"待挑選", tInterested:"有興趣", tRegistered:"已報名", tDone:"已參加", tSkip:"不考慮",
+  kinds:{exhibition:"展覽",performance:"戲劇",talk:"講座",workshop:"工作坊",visit:"參訪",other:"其他"}, all:"全部",
+  empty:{new:["還沒有新的活動","跑一次活動檢索排程後，結果會出現在這裡。"],interested:["還沒有感興趣的活動","在「待挑選」按「有興趣」，就會照日期排進來。"],registered:["還沒有報名的活動","報名或決定要去之後按「已報名」。"],done:["還沒有參加過的活動","已報名的活動過了日期，會自動移到這裡。"],skip:["沒有不考慮的活動",""]},
+  weekdays:"日一二三四五六", month:m=>`${m} 月`, wk:w=>`週${w}`, tbd:"日期未定", until:d=>`至 ${d}`,
+  regDue:(d,n)=>`${d} 截止${n<0?"（已過）":n===0?"（今天）":`（還有 ${n} 天）`}`, notAnnounced:"未公布", notListed:"未列",
+  stars:"跟你興趣的相關度", unverified:"⚠️ 未經官方頁確認", outside:"外地：",
+  fTime:"時間", fPrice:"費用", fReg:"報名", fPlace:"地點", fTransit:"交通",
+  goDate:"要去的日期", goWarn:"選日期之後，日記排程才知道哪天提醒",
+  prep:"活動前一天幫我做資訊整理", review:"活動當晚幫我整理心得", prepNote:"活動前整理：", reviewNote:"心得：",
+  journalHint:"勾選後，你的日記排程會在活動前一天和當天處理。", notePh:"備註（例如票券號碼、要約誰）",
+  aInterested:"有興趣", aSkip:"不考慮", aRegistered:"已報名", aBackNew:"移回待挑選", aUnregister:"取消報名",
+  reasons:{topic:"主題沒興趣",distance:"交通太遠",time:"時間不行",price:"太貴",seen:"看過／去過了",other:"其他"},
+  reasonLabel:"不考慮的原因：", askWhy:"為什麼不考慮？之後檢索會避開類似的活動。", whyPh:"想多說一點可以寫這裡（例如：不喜歡純講座、只想去週末的）", cancel:"取消",
+  eventPage:"活動頁面 ↗", stNew:"待挑選", stInterested:"有興趣", stNext:"下一場", stReg:"最近報名截止", today:"今天", daysLater:n=>`${n} 天後`, days:n=>`${n} 天`,
+  readOnly:"你只有檢視權限，不能修改這份清單。", notSaved:"沒有存到，請再試一次。", locale:"zh-TW"
+ },
+ en:{
+  title:"Event list", lang:"中",
+  sub:"Exhibitions, performances, talks, workshops and visits found by the event search task show up here. Pick what interests you; press “Registered” once you sign up, and past events move to “Attended” by themselves.",
+  subJournal:"After registering, you can also tick whether you want notes before the event or a write-up after it (read by your own journal task).",
+  loading:"Loading…", noDb:"This list lives on claude.ai. Sign in and open it on claude.ai to see it.", slow:"Can't reach the list right now, maybe a network problem. It will update by itself.", noData:"The event search hasn't run yet.", readFail:"Couldn't load the list. Try reopening the page.", lastRun:"Last search: ",
+  prefsH:"Preferences the search learned from “Skip”",
+  tNew:"To pick", tInterested:"Interested", tRegistered:"Registered", tDone:"Attended", tSkip:"Skipped",
+  kinds:{exhibition:"Exhibition",performance:"Performance",talk:"Talk",workshop:"Workshop",visit:"Visit",other:"Other"}, all:"All",
+  empty:{new:["No new events yet","Run the event search task and the results show up here."],interested:["Nothing marked interesting yet","Press “Interested” under “To pick” and it's sorted in here by date."],registered:["No registrations yet","Press “Registered” once you've signed up or decided to go."],done:["No events attended yet","Registered events move here once their date has passed."],skip:["Nothing skipped",""]},
+  weekdays:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], month:m=>["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][m-1], wk:w=>w, tbd:"Date TBA", until:d=>`to ${d}`,
+  regDue:(d,n)=>`closes ${d}${n<0?" (passed)":n===0?" (today)":` (${n} day${n===1?"":"s"} left)`}`, notAnnounced:"Not announced", notListed:"Not listed",
+  stars:"How well it fits your interests", unverified:"⚠️ Not confirmed on an official page", outside:"Out of area: ",
+  fTime:"When", fPrice:"Price", fReg:"Registration", fPlace:"Where", fTransit:"Getting there",
+  goDate:"Date you'll go", goWarn:"Pick a date so your journal task knows when to remind you",
+  prep:"Prepare notes the day before", review:"Write up my thoughts that evening", prepNote:"Notes before: ", reviewNote:"Write-up: ",
+  journalHint:"Once ticked, your journal task handles it the day before and on the day.", notePh:"Notes (e.g. ticket number, who's coming)",
+  aInterested:"Interested", aSkip:"Skip", aRegistered:"Registered", aBackNew:"Back to pick", aUnregister:"Unregister",
+  reasons:{topic:"Not my topic",distance:"Too far",time:"Bad timing",price:"Too expensive",seen:"Already seen / been",other:"Other"},
+  reasonLabel:"Skipped because: ", askWhy:"Why skip it? Future searches will avoid similar events.", whyPh:"Say more if you like (e.g. no lectures, weekends only)", cancel:"Cancel",
+  eventPage:"Event page ↗", stNew:"To pick", stInterested:"Interested", stNext:"Next event", stReg:"Next deadline", today:"today", daysLater:n=>`in ${n} day${n===1?"":"s"}`, days:n=>`${n} day${n===1?"":"s"}`,
+  readOnly:"You can only view this list.", notSaved:"Not saved. Please try again.", locale:"en"
+ }
+};
+const LS="event-list-lang";
+let LANG=(()=>{try{const s=localStorage.getItem(LS);if(s==="zh-Hant"||s==="en")return s}catch{}
+  return CONFIG.language==="zh-Hant"||CONFIG.language==="en"?CONFIG.language:(/^zh/i.test(navigator.language||"")?"zh-Hant":"en")})();
+let T=STRINGS[LANG];
+
+let rows=[], tab="new", kind="all", db=null, canWrite=true, asking=null, metaState="loading", runMeta=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function applyStatic(){
+  document.documentElement.lang=LANG;document.title=T.title;
+  document.querySelectorAll("[data-i]").forEach(el=>{const v=T[el.dataset.i];if(typeof v==="string")el.textContent=v});
+  $("sub").textContent=T.sub+(CONFIG.journal?" "+T.subJournal:"");
+  $("langBtn").textContent=T.lang;
+}
+function todayL(){const d=new Date();return new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))}
+const todayISO=()=>todayL().toISOString().slice(0,10);
+function dl(iso){if(!iso)return null;const [y,m,d]=iso.split("-").map(Number);return Math.round((Date.UTC(y,m-1,d)-todayL())/864e5)}
+const md=iso=>{const [,m,d]=iso.split("-").map(Number);return `${m}/${d}`};
+const wk=iso=>{const [y,m,d]=iso.split("-").map(Number);return T.weekdays[new Date(Date.UTC(y,m-1,d)).getUTCDay()]};
+const goOf=r=>r.goDate||(r.endDate&&r.endDate!==r.date?"":r.date)||"";
+const kindOf=r=>KINDS.includes(r.kind)?r.kind:"other";
+function view(r){
+  const s=r.status||"new";
+  if(s==="registered"){const g=goOf(r);if(g&&dl(g)<0)return "done";if(!g&&r.endDate&&dl(r.endDate)<0)return "done"}
+  return s;
+}
+function renderMeta(){
+  if(metaState==="run"&&runMeta){$("meta").textContent=`${T.lastRun}${runMeta.lastRun||"—"}${runMeta.focus?"｜"+runMeta.focus:""}`;return}
+  $("meta").textContent={loading:T.loading,noDb:T.noDb,slow:T.slow,noData:T.noData,readFail:T.readFail}[metaState]||"";
+}
+function stub(r){
+  const d=(view(r)==="registered"||view(r)==="done")&&goOf(r)?goOf(r):r.date;
+  if(!d)return `<div class="stub"><div class="dy">—</div><div class="wk">${T.tbd}</div></div>`;
+  const [,m]=d.split("-").map(Number);
+  const rng=r.endDate&&r.endDate!==r.date&&d===r.date?`<div class="rng">${T.until(md(r.endDate))}</div>`:"";
+  return `<div class="stub"><div class="mo">${T.month(m)}</div><div class="dy">${Number(d.split("-")[2])}</div><div class="wk">${T.wk(wk(d))}</div>${rng}</div>`;
+}
+function regLine(r){
+  if(r.regDeadline){const n=dl(r.regDeadline);const c=n<=3?"hard":n<=10?"soon":"";
+    return `<span class="${c}">${T.regDue(md(r.regDeadline),n)}</span>`}
+  return esc(r.regNote||T.notAnnounced);
+}
+function card(r){
+  const v=view(r), dis=canWrite?"":"disabled";
+  const stars=r.verified&&r.stars?`<span class="stars" title="${T.stars}">${"★".repeat(r.stars)}</span>`:"";
+  const warn=r.verified?"":`<span class="warn">${T.unverified}${r.source?"（"+esc(r.source)+"）":""}</span>`;
+  const out=r.outside?`<span class="out">${T.outside}${esc(r.outside)}</span>`:"";
+  const topics=(r.topics||[]).map(t=>`<span class="topic">#${esc(t)}</span>`).join("");
+  const when=[r.date&&(r.endDate&&r.endDate!==r.date?`${md(r.date)}–${md(r.endDate)}`:md(r.date)),r.time].filter(Boolean).join("　");
+  const facts=[[T.fTime,esc(when||T.notAnnounced)],[T.fPrice,esc(r.price||T.notAnnounced)],[T.fReg,regLine(r)],[T.fPlace,esc([r.venue,r.address].filter(Boolean).join("｜")||T.notAnnounced)],[T.fTransit,esc(r.transit||T.notListed)]]
+    .map(([k,x])=>`<dt>${k}</dt><dd>${x}</dd>`).join("");
+  let extra="";
+  if(v==="registered"||v==="done"){
+    const multi=r.endDate&&r.endDate!==r.date;
+    const go=multi||!r.date?`<div class="go"><label for="go-${esc(r.id)}">${T.goDate}</label><input type="date" id="go-${esc(r.id)}" data-id="${esc(r.id)}" value="${esc(r.goDate||"")}" min="${esc(r.date||"")}" max="${esc(r.endDate||"")}" ${dis}>${goOf(r)||!CONFIG.journal?"":`<span class="warn">${T.goWarn}</span>`}</div>`:"";
+    let opts="";
+    if(CONFIG.journal){
+      const links=[r.prepNote&&T.prepNote+esc(r.prepNote),r.reviewNote&&T.reviewNote+esc(r.reviewNote)].filter(Boolean).join("　");
+      opts=`<div class="opts">
+      <label><input type="checkbox" id="prep-${esc(r.id)}" data-id="${esc(r.id)}" data-f="prep" ${r.prep?"checked":""} ${dis}>${T.prep}</label>
+      <label><input type="checkbox" id="review-${esc(r.id)}" data-id="${esc(r.id)}" data-f="review" ${r.review?"checked":""} ${dis}>${T.review}</label>
+      <span class="lnk">${links||T.journalHint}</span></div>`;
+    }
+    extra=`${go}${opts}<textarea class="note" id="note-${esc(r.id)}" data-id="${esc(r.id)}" placeholder="${esc(T.notePh)}" ${dis}>${esc(r.note||"")}</textarea>`;
+  }
+  const A={new:[["interested",T.aInterested,"pri"],["skip",T.aSkip,""]],
+    interested:[["registered",T.aRegistered,"pri"],["new",T.aBackNew,""]],
+    registered:[["interested",T.aUnregister,""]],done:[],skip:[["new",T.aBackNew,""]]}[v]||[];
+  const acts=A.map(([s,l,c])=>s==="skip"
+    ?`<button class="btn" data-id="${esc(r.id)}" data-ask="1" ${dis}>${l}</button>`
+    :`<button class="btn ${c}" data-id="${esc(r.id)}" data-to="${s}" ${dis}>${l}</button>`).join("");
+  const reason=v==="skip"&&r.skipReason?`<p class="reason">${T.reasonLabel}${esc(T.reasons[r.skipReason]||r.skipReason)}${r.skipNote?"｜"+esc(r.skipNote):""}</p>`:"";
+  const ask=asking===r.id?`<div class="why-no"><p>${T.askWhy}</p>
+    <div class="chips">${Object.entries(T.reasons).map(([k,l])=>`<button class="chip" data-reason="${k}" data-id="${esc(r.id)}">${l}</button>`).join("")}</div>
+    <input type="text" id="why-${esc(r.id)}" placeholder="${esc(T.whyPh)}">
+    <div class="acts"><button class="btn" data-cancel="1">${T.cancel}</button></div></div>`:"";
+  return `<article class="card">${stub(r)}<div class="body">
+    <div class="tags"><span class="kind">${esc(T.kinds[kindOf(r)])}</span>${stars}${topics}${out}${warn}</div>
+    <h3>${esc(r.title)}<small>${esc(r.org||"")}</small></h3>
+    ${r.why?`<p class="why">${esc(r.why)}</p>`:""}
+    <dl class="facts">${facts}</dl>
+    ${extra}${reason}${ask}
+    <div class="acts">${asking===r.id?"":acts}${r.url?`<a class="link" href="${esc(r.url)}" target="_blank" rel="noopener">${T.eventPage}</a>`:""}</div>
+  </div></article>`;
+}
+function sortKey(r){const v=view(r);const d=(v==="registered"||v==="done")?goOf(r)||r.date:r.date;return d||"9999"}
+function render(){
+  const st=s=>rows.filter(r=>view(r)===s);
+  document.querySelectorAll(".tab").forEach(b=>{b.setAttribute("aria-selected",b.dataset.s===tab);b.querySelector("span").textContent=st(b.dataset.s).length||""});
+  const nextReg=st("registered").map(r=>goOf(r)).filter(Boolean).map(dl).filter(n=>n>=0);
+  const regSoon=st("interested").map(r=>r.regDeadline).filter(Boolean).map(dl).filter(n=>n>=0);
+  $("stats").innerHTML=[[T.stNew,st("new").length],[T.stInterested,st("interested").length],[T.stNext,nextReg.length?(Math.min(...nextReg)===0?T.today:T.daysLater(Math.min(...nextReg))):"—"],[T.stReg,regSoon.length?T.days(Math.min(...regSoon)):"—"]]
+    .map(([l,v])=>`<span class="stat">${l}<b>${v}</b></span>`).join("");
+  const counts={};st(tab).forEach(r=>{const k=kindOf(r);counts[k]=(counts[k]||0)+1});
+  $("chips").innerHTML=[["all",T.all],...KINDS.map(k=>[k,T.kinds[k]])].map(([k,l])=>`<button class="chip" data-k="${k}" aria-pressed="${kind===k}">${l}${k!=="all"&&counts[k]?" "+counts[k]:""}</button>`).join("");
+  let list=st(tab).filter(r=>kind==="all"||kindOf(r)===kind);
+  list.sort((a,b)=>tab==="done"?sortKey(b).localeCompare(sortKey(a)):sortKey(a).localeCompare(sortKey(b)));
+  renderMeta();
+  if(!list.length){const [h,p]=T.empty[tab];$("list").innerHTML=`<div class="empty"><strong>${h}</strong>${p}</div>`;return}
+  $("list").innerHTML=list.map(card).join("");
+}
+function showStatus(t){const s=$("status");s.textContent=t;s.hidden=!t}
+async function write(id,data){
+  if(!db)return;
+  try{await db.collection("events").doc(id).update(data);showStatus("")}
+  catch(e){if(e&&e.code==="invalid_argument"){canWrite=false;render();showStatus(T.readOnly)}else showStatus(T.notSaved)}
+}
+function patch(id,data){const r=rows.find(x=>x.id===id);if(!r)return;Object.assign(r,data);render();write(id,data)}
+
+document.addEventListener("click",e=>{
+  if(e.target.closest("#langBtn")){LANG=LANG==="en"?"zh-Hant":"en";T=STRINGS[LANG];try{localStorage.setItem(LS,LANG)}catch{}applyStatic();render();return}
+  const t=e.target.closest(".tab");if(t){tab=t.dataset.s;kind="all";render();return}
+  const c=e.target.closest(".chip:not([data-reason])");if(c){kind=c.dataset.k;render();return}
+  const q=e.target.closest("button[data-ask]");if(q){asking=q.dataset.id;render();const i=$("why-"+asking);if(i)i.focus();return}
+  if(e.target.closest("button[data-cancel]")){asking=null;render();return}
+  const rs=e.target.closest("button[data-reason]");if(rs){const id=rs.dataset.id;const note=($("why-"+id)||{}).value||"";asking=null;
+    patch(id,{status:"skip",skipReason:rs.dataset.reason,skipNote:note.trim(),skippedAt:todayISO()});return}
+  const b=e.target.closest("button[data-to]");if(b){const d={status:b.dataset.to};if(b.dataset.to==="registered")d.registeredAt=todayISO();patch(b.dataset.id,d)}
+});
+document.addEventListener("change",e=>{
+  const f=e.target.closest("input[data-f]");if(f){patch(f.dataset.id,{[f.dataset.f]:f.checked});return}
+  const g=e.target.closest("input[type=date][data-id]");if(g){patch(g.dataset.id,{goDate:g.value})}
+});
+document.addEventListener("focusout",e=>{
+  const n=e.target.closest("textarea.note");if(!n)return;const r=rows.find(x=>x.id===n.dataset.id);if(!r||(r.note||"")===n.value)return;
+  r.note=n.value;write(r.id,{note:n.value});
+});
+
+applyStatic();render();
+(async()=>{
+  db=await window.claude?.use?.("db");
+  if(!db){metaState="noDb";renderMeta();return}
+  try{const u=await claude.use("user");const w=u&&await u.can("data.write");if(w===false)canWrite=false}catch{}
+  const timer=setTimeout(()=>{if(metaState==="loading"){metaState="slow";renderMeta()}},10000);
+  db.collection("events").onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(timer);
+    rows=s.docs.map(d=>({id:d.id,...d.data()}));
+    if(metaState!=="run")metaState=rows.length?"":"noData";
+    if(document.activeElement&&document.activeElement.matches("textarea.note, .why-no input"))return;render()},
+    ()=>{clearTimeout(timer);metaState="readFail";renderMeta()});
+  db.doc("meta/prefs").onSnapshot(s=>{const p=s.exists&&s.data();const items=p&&Array.isArray(p.avoid)?p.avoid:[];
+    $("prefs").hidden=!items.length;$("prefList").innerHTML=items.map(x=>`<li>${esc(x)}</li>`).join("")},()=>{});
+  db.doc("meta/run").onSnapshot(s=>{if(!s.exists)return;runMeta=s.data();metaState="run";renderMeta()},()=>{});
+})();
+</script>
