@@ -21,6 +21,16 @@
 
 ---
 
+## 為什麼需要這個工具
+
+想找週末去的展覽或演出，通常要逛好幾個網站：美術館、劇場、售票平台、文化局，格式各不相同。票價和報名截止常常要點進去才看得到，等看到時已經額滿。
+
+這個工具讓 Claude 定期把這些網站掃一遍，只挑符合你興趣、去得了的活動，一次列出時間、票價、報名截止和交通方式。你按「不考慮」時順手選個原因，它會記住，之後越找越準。
+
+適合有固定興趣、但沒時間每週追各家場館公告的人。
+
+---
+
 ## 目錄
 
 | | 章節 | 一句話 |
@@ -41,6 +51,8 @@
 
 ## 一、有哪些部分
 
+<p align="center"><img src="docs/images/architecture-zh.svg" width="720" alt="架構圖：你、排程、網頁之間怎麼連"></p>
+
 | 部分 | 檔案 | 一句話 | 介面語言 |
 | --- | --- | --- | --- |
 | **檢索排程** | [`skill/`](skill/) | 照你的設定搜尋活動、寫進網頁、從「不考慮」整理偏好 | 繁中・English |
@@ -58,33 +70,67 @@
 
 ## 三、安裝
 
-### 1. 下載
+下面每一步都附了圖。App 的介面以中文版為例；圖中紅框是要點的地方。
+
+### 第 1 步：下載
+
+在這個 repo 頁面按綠色的 **Code**，再按 **Download ZIP**，解壓縮後放到一個**不會移動**的地方（例如「文件」）。
+
+<p align="center"><img src="docs/images/steps/00-download-zip.png" width="420" alt="GitHub 頁面：按 Code，再按 Download ZIP"></p>
+
+會用 git 的話，也可以：
 
 ```bash
 git clone https://github.com/AcaciaCCC/claude-event-search.git
 ```
 
-### 2. 發布清單網頁
+**做完會看到**：一個 `claude-event-search` 資料夾。
 
-在 Claude 桌面 App 開一個對話，跟 Claude 說：
+### 第 2 步：（選用）打開日記連動
+
+只有你已經有自己的日記排程時才需要。打開 [`web/event-list.html`](web/event-list.html)，把最上面的 `journal:false` 改成 `journal:true`。沒有日記排程就跳過這步。
+
+### 第 3 步：發布清單網頁
+
+打開 Claude 桌面 App，開一個新對話，在輸入框貼上這句再送出：
 
 ```text
 把 web/event-list.html 發布成 artifact，capabilities 宣告 db 和 user。
 ```
 
-記下它給你的網址（`https://claude.ai/artifact/…`）。這個網頁只有你看得到。
+<p align="center"><img src="docs/images/steps/02-input-publish.png" width="640" alt="Claude 桌面 App 的輸入框，貼上發布成 artifact 的句子"></p>
+<p align="center"><sub>圖中以活動檢索的 web/event-list.html 為例，請換成上面這句的檔名</sub></p>
 
-### 3. 建立排程
+**做完會看到**：Claude 回一個 `https://claude.ai/artifact/…` 網址。把它記下來，第 5 步會用到。這個網頁只有你看得到。
+
+### 第 4 步：建立排程
+
+**方法 A：請 Claude 建**（最簡單）。在對話裡送出（`<資料夾>` 換成第 1 步的位置）：
 
 ```text
-用 <資料夾>/skill/SKILL.md 的內容建一個手動執行的排程，名稱叫「活動檢索（手動執行）」。
+用 <資料夾>/skill/SKILL.md 的內容建一個排程，手動執行，名稱叫「活動檢索（手動執行）」。
 ```
 
-也可以在左側欄的「排程」自己新增，把 `SKILL.md` 的內容貼進去。想固定時間跑（例如每月 1 日和 15 日），建排程時說一聲就好。
+**方法 B：自己建**。點左側欄的**排程任務**：
 
-### 4. 第一次執行
+<p align="center"><img src="docs/images/steps/01-scheduled-nav.png" width="260" alt="左側欄最上面的選單，紅框標出「排程任務」"></p>
 
-在「排程」按「立即執行」。第一次它會問你清單網頁網址、時區、你是誰、想看哪些活動、地區與交通條件，回答後會自己寫進排程，之後就不會再問。
+再按右上角的**新增任務**，填名稱、把 `SKILL.md` 的內容整個貼進去、選執行頻率：
+
+<p align="center"><img src="docs/images/steps/03-scheduled-list.png" width="640" alt="排程任務頁，紅框標出「新增任務」按鈕"></p>
+
+**做完會看到**：排程任務頁多了這個排程。
+
+### 第 5 步：第一次執行
+
+在**排程任務**點開「活動檢索（手動執行）」，按右上角的**立即執行**：
+
+<p align="center"><img src="docs/images/steps/04-run-now.png" width="640" alt="排程頁面的標題列，紅框標出「立即執行」按鈕"></p>
+<p align="center"><sub>圖中是另一個排程，按鈕位置都一樣</sub></p>
+
+第一次執行時，它會問你：清單網頁網址、時區、你是誰、想看的活動、地區與交通。逐項回答後，答案會自己寫回排程，之後不會再問。
+
+**做完會看到**：Claude 回報結果，打開第 3 步的網頁就看得到內容。
 
 ---
 
@@ -101,7 +147,7 @@ git clone https://github.com/AcaciaCCC/claude-event-search.git
 
 | 設定 | 意思 | 範例 |
 | --- | --- | --- |
-| 清單網頁 | 第 2 步拿到的網址 | `https://claude.ai/artifact/…` |
+| 清單網頁 | 第 3 步拿到的網址 | `https://claude.ai/artifact/…` |
 | 時區 | 日期和時間用哪個時區 | `Asia/Taipei` |
 | 我是誰 | 一兩句背景，用來判斷適不適合 | 「做氣候政策工作，喜歡藝術」 |
 | 想看的活動 | 類型和主題 | 「環境相關策展、傳統戲曲新製作、古蹟導覽、手作工作坊」 |
@@ -204,4 +250,8 @@ README 的圖是用**範例資料**截的示意圖。
 
 ### 2026-11-28
 
-- 首次發布：活動檢索排程與清單網頁，有繁中與英文版；日記連動為選用功能。
+**說明文件**
+- 加上「為什麼需要這個工具」、架構圖，安裝改成一步一圖（App 實際畫面截圖）。
+
+**首次發布**
+- 活動檢索排程與清單網頁，有繁中與英文版；日記連動為選用功能。

@@ -21,6 +21,16 @@ A manually run Claude **scheduled task**: following your interests, area and tra
 
 ---
 
+## Why you need this
+
+Finding an exhibition or show for the weekend usually means checking several sites: museums, theatres, ticketing platforms, the city's culture listings, each in its own format. Prices and registration deadlines are often buried a click away, and by the time you see them, it's sold out.
+
+This tool has Claude sweep those sites regularly, keep only events that match your interests and that you can get to, and list the time, price, registration deadline and directions in one place. When you skip something, you pick a reason; it remembers, and gets more accurate over time.
+
+For anyone with steady interests but no time to follow every venue's announcements each week.
+
+---
+
 ## Contents
 
 | | Section | In one line |
@@ -41,6 +51,8 @@ A manually run Claude **scheduled task**: following your interests, area and tra
 
 ## 1. What's inside
 
+<p align="center"><img src="docs/images/architecture-en.svg" width="720" alt="Architecture: how you, the task and the page connect"></p>
+
 | Part | Files | In one line | UI language |
 | --- | --- | --- | --- |
 | **Search task** | [`skill/`](skill/) | Searches by your settings, writes to the page, and turns your skips into preferences | 繁中・English |
@@ -58,33 +70,67 @@ A manually run Claude **scheduled task**: following your interests, area and tra
 
 ## 3. Install
 
-### 1. Download
+Every step below has a picture. The screenshots show the app's Chinese interface; the red boxes mark what to click. In English the labels read roughly: 排程任務 = **Scheduled tasks**, 新增任務 = **New task**, 立即執行 = **Run now**.
+
+### Step 1: Download
+
+On this repo's page, click the green **Code** button, then **Download ZIP**. Unzip it somewhere you **won't move**, such as Documents.
+
+<p align="center"><img src="docs/images/steps/00-download-zip.png" width="420" alt="GitHub page: click Code, then Download ZIP"></p>
+
+If you use git, you can also:
 
 ```bash
 git clone https://github.com/AcaciaCCC/claude-event-search.git
 ```
 
-### 2. Publish the list page
+**You'll see**: a `claude-event-search` folder.
 
-In a conversation in the Claude desktop app, tell Claude:
+### Step 2: (Optional) Turn on the journal link
+
+Only if you already have your own journal task. Open [`web/event-list.html`](web/event-list.html) and change `journal:false` at the top to `journal:true`. Otherwise, skip this step.
+
+### Step 3: Publish the list page
+
+Open the Claude desktop app, start a new conversation, paste this into the prompt box and send it:
 
 ```text
 Publish web/event-list.html as an artifact, declaring the db and user capabilities.
 ```
 
-Note the URL it gives you (`https://claude.ai/artifact/…`). Only you can see the page.
+<p align="center"><img src="docs/images/steps/02-input-publish.png" width="640" alt="The Claude desktop app's prompt box with the publish sentence pasted in (Chinese example)"></p>
+<p align="center"><sub>The picture shows the Chinese version of the sentence for another tool; use the sentence above</sub></p>
 
-### 3. Create the task
+**You'll see**: Claude replies with a `https://claude.ai/artifact/…` URL. Note it down for step 5. Only you can see the page.
+
+### Step 4: Create the task
+
+**Option A: ask Claude** (easiest). Send this in a conversation (replace `<folder>` with the location from step 1):
 
 ```text
-Create a manually run scheduled task from <folder>/skill/locales/en/SKILL.md named "Event search (run manually)".
+Create a scheduled task from <folder>/skill/locales/en/SKILL.md that runs run manually, named "Event search (run manually)".
 ```
 
-You can also add it yourself under “Scheduled” in the left sidebar and paste in the `SKILL.md` content. To run it on a schedule (say, the 1st and 15th of each month), just say so when you create it.
+**Option B: do it yourself**. Click **Scheduled tasks** (排程任務) in the left sidebar:
 
-### 4. First run
+<p align="center"><img src="docs/images/steps/01-scheduled-nav.png" width="260" alt="The menu at the top of the left sidebar, with Scheduled tasks boxed in red"></p>
 
-Under “Scheduled”, press “Run now”. The first time, it asks for the list page URL, your time zone, a bit about you, the events you want, and your area and transport rules, writes your answers into the task, and doesn't ask again.
+Then click **New task** (新增任務) at the top right, give it a name, paste in the whole `SKILL.md`, and choose how often it runs:
+
+<p align="center"><img src="docs/images/steps/03-scheduled-list.png" width="640" alt="The Scheduled tasks page, with the New task button boxed in red"></p>
+
+**You'll see**: the task on the Scheduled tasks page.
+
+### Step 5: First run
+
+Under **Scheduled tasks**, open "Event search (run manually)" and click **Run now** (立即執行) at the top right:
+
+<p align="center"><img src="docs/images/steps/04-run-now.png" width="640" alt="A task page's title bar, with Run now boxed in red"></p>
+<p align="center"><sub>The picture shows a different task; the button is in the same place</sub></p>
+
+On the first run it asks for the list page URL, your time zone, a bit about you, the events you want, your area and transport. Answer each one; it writes your answers back into the task and won't ask again.
+
+**You'll see**: Claude reports the results, and the page from step 3 shows them.
 
 ---
 
@@ -101,7 +147,7 @@ Under “Scheduled”, press “Run now”. The first time, it asks for the list
 
 | Setting | Meaning | Example |
 | --- | --- | --- |
-| List page | The URL from step 2 | `https://claude.ai/artifact/…` |
+| List page | The URL from step 3 | `https://claude.ai/artifact/…` |
 | Time zone | Time zone for dates and times | `Europe/London` |
 | About me | A sentence or two, to judge fit | “I work in climate policy and love the arts” |
 | Events I want | Kinds and topics | “Environmental exhibitions, new takes on traditional theatre, heritage walks, craft workshops” |
@@ -204,4 +250,8 @@ This is a tool the author uses, **not a full-time maintained product**:
 
 ### 2026-11-28
 
-- First release: the event search task and list page, in Traditional Chinese and English; the journal link is optional.
+**Docs**
+- Added “Why you need this”, an architecture diagram, and a picture for every install step (real app screenshots).
+
+**First release**
+- the event search task and list page, in Traditional Chinese and English; the journal link is optional.
